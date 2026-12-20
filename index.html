@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" style="background:#1f1a16">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,8 +16,28 @@
       rel="stylesheet"
     />
   </head>
-  <body data-state="title">
+  <body data-state="title" style="margin:0;background:#1f1a16;color:#f6efe0">
     <div id="root"></div>
+    <noscript>
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:sans-serif">
+        <p>「星灯の魔導学院」を遊ぶには JavaScript を有効にしてください。</p>
+      </div>
+    </noscript>
+    <script>
+      (function () {
+        if (location.pathname.indexOf('/docs/') !== -1) return;
+        window.setTimeout(function () {
+          var root = document.getElementById('root');
+          if (root && root.childNodes.length === 0) {
+            fetch('./docs/index.html', { method: 'HEAD' })
+              .then(function (r) {
+                if (r.ok) location.replace('./docs/' + location.search + location.hash);
+              })
+              .catch(function () {});
+          }
+        }, 700);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

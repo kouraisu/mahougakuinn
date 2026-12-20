@@ -334,10 +334,14 @@ export class MagicAcademyEngine {
 
     this.scene = new THREE.Scene();
 
-    // Mandatory Studio Environment Map for metalness/glass reflections
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
+    // Studio Environment Map for metalness/glass reflections (safe fallback if unsupported)
+    try {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+    } catch {
+      this.scene.environment = null;
+    }
 
     this.camera = new THREE.PerspectiveCamera(58, width / height, 0.1, 140);
     this.scene.add(this.camera);

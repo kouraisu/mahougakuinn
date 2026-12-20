@@ -100,6 +100,7 @@ export default function App() {
   const [contextSpellIds, setContextSpellIds] = useState<SpellId[]>(['gate_open']);
   const [dialogue, setDialogue] = useState<DialogueState | null>(null);
   const [openModal, setOpenModal] = useState<'none' | 'maps' | 'quests' | 'ranking'>('none');
+  const [engineError, setEngineError] = useState<string | null>(null);
   const [voice, setVoice] = useState<VoiceState>({
     supported: true,
     listening: false,
@@ -114,24 +115,31 @@ export default function App() {
     const el = mountRef.current;
     if (!el) return;
 
-    const engine = new MagicAcademyEngine(el, {
-      onHudUpdate: (snapshot) => {
-        phaseRef.current = snapshot.phase;
-        activeSpellIdRef.current = snapshot.activeSpellId;
-        chantStepRef.current = snapshot.chantStep;
-        setHud(snapshot);
-      },
-      onDialogueOpen: (dlg) => {
-        setDialogue(dlg);
-      },
-      onContextSpellsChange: (ids) => {
-        contextSpellIdsRef.current = ids;
-        setContextSpellIds(ids);
-      },
-      onOpenRanking: () => {
-        setOpenModal('ranking');
-      },
-    });
+    let engine: MagicAcademyEngine;
+    try {
+      engine = new MagicAcademyEngine(el, {
+        onHudUpdate: (snapshot) => {
+          phaseRef.current = snapshot.phase;
+          activeSpellIdRef.current = snapshot.activeSpellId;
+          chantStepRef.current = snapshot.chantStep;
+          setHud(snapshot);
+        },
+        onDialogueOpen: (dlg) => {
+          setDialogue(dlg);
+        },
+        onContextSpellsChange: (ids) => {
+          contextSpellIdsRef.current = ids;
+          setContextSpellIds(ids);
+        },
+        onOpenRanking: () => {
+          setOpenModal('ranking');
+        },
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err ?? 'WebGL初期化エラー');
+      setEngineError(msg);
+      return;
+    }
     engineRef.current = engine;
 
     const voiceCtrl = new VoiceChantController({
@@ -312,6 +320,30 @@ export default function App() {
     <main className="relative w-full h-full overflow-hidden bg-[#1F1A16]">
       {/* Isolated WebGL canvas host */}
       <div ref={mountRef} className="fixed inset-0 w-full h-full" data-testid="academy-canvas" />
+
+      {engineError && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1A16] p-6">
+          <div className="parchment-panel max-w-md w-full rounded-2xl p-6 text-center">
+            <h1 className="font-display text-xl font-bold text-[#2B2118]">
+              3D画面を起動できませんでした
+            </h1>
+            <p className="mt-2 text-xs text-[#5E4932] leading-relaxed">
+              このブラウザまたは端末で WebGL が無効になっている可能性があります。
+              Google Chrome / Microsoft Edge 最新版で、ハードウェアアクセラレーションを有効にしてお試しください。
+            </p>
+            <p className="mt-3 rounded-lg bg-[#EAE0CA] p-2 text-[11px] font-mono text-[#6B543B] break-all">
+              {engineError}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-4 w-full py-2.5 rounded-lg bg-[#B8892B] hover:bg-[#9E7320] text-[#FFFDF7] font-bold text-sm cursor-pointer"
+            >
+              再読み込みする
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Distinct per-spell screen-edge cast flash (no backdrop-filter) */}
       {hud.castFlashColor && (

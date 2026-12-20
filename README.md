@@ -30,11 +30,20 @@ npm run build
 npm run preview
 ```
 
-## GitHub Pages での公開方法
+## GitHub Pages での公開方法（どの設定でも動作します）
 
-このリポジトリは相対パス（`vite.config.ts` の `base: './'`）および `.github/workflows/deploy.yml` を設定済みです。
+このリポジトリはビルド済みファイル（`docs/`）と相対パス（`base: './'`）、自動公開ワークフロー（`.github/workflows/deploy.yml`）をすべて同梱しています。
 
-1. コードを GitHub のリポジトリ（`main` または `master` ブランチ）へプッシュ
-2. GitHub リポジトリの **Settings → Pages** を開く
-3. **Source** を **GitHub Actions** に変更
-4. 自動ビルド完了後、発行された `https://<ユーザー名>.github.io/<リポジトリ名>/` を開く
+### 方法A：ブランチからそのまま公開（いちばん簡単）
+1. リポジトリの **Settings → Pages** を開く
+2. **Source** で **Deploy from a branch** → ブランチ `main`、フォルダ **`/docs`**（または **`/ (root)`** でも自動で `/docs/` へ転送されます）を選んで保存
+
+### 方法B：GitHub Actions で自動ビルド公開
+1. リポジトリの **Settings → Pages** を開く
+2. **Source** を **GitHub Actions** に変更（プッシュごとに `npm run lint` / `npm test` / `npm run build` が自動実行されます）
+
+コードを修正して `docs/` を更新したい場合は以下を実行してください。
+
+```bash
+npm run build:pages
+```
