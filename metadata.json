@@ -1,0 +1,6 @@
+{
+  "name": "星灯の魔導学院",
+  "description": "一人称・三人称を切り替え、場面に合わせた詠唱カンペを見ながら声で魔法を唱えてクエストを進める3D魔法学校アドベンチャー",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
