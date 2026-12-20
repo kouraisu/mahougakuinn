@@ -47,10 +47,17 @@ export class VoiceChantController {
   }
 
   public start() {
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      this.callbacks.onStatusChange(
+        false,
+        '音声認識には HTTPS 環境または localhost が必要です（GitHub Pages ではHTTPSで動作します）。',
+      );
+      return;
+    }
     if (!this.supported) {
       this.callbacks.onStatusChange(
         false,
-        'このブラウザは音声認識に未対応です。詠唱ボタンを使って発動してください。',
+        'このブラウザは音声認識に未対応です。Google Chrome または Microsoft Edge をご利用ください。',
       );
       return;
     }
@@ -92,12 +99,12 @@ export class VoiceChantController {
         this.active = false;
         this.callbacks.onStatusChange(
           false,
-          'マイクの許可が必要です。許可するか、下の詠唱ボタンを使ってください。',
+          'マイクの許可が必要です。ブラウザのアドレスバーからマイクを許可してください。',
         );
       } else if (ev.error === 'audio-capture') {
         this.wantedListening = false;
         this.active = false;
-        this.callbacks.onStatusChange(false, 'マイクが見つかりません。詠唱ボタンも使えます。');
+        this.callbacks.onStatusChange(false, 'マイクが見つかりません。接続状況を確認してください。');
       }
       // ignore 'no-speech' and 'aborted' transient states
     };

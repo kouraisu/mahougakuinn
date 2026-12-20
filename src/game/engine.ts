@@ -280,9 +280,13 @@ export class MagicAcademyEngine {
     this.isSoftwareGl = detectSoftwareGl();
 
     // Load saved progress safely
-    const saved = parseSave(
-      typeof localStorage !== 'undefined' ? localStorage.getItem(SAVE_STORAGE_KEY) : null,
-    );
+    let rawSave: string | null = null;
+    try {
+      rawSave = typeof localStorage !== 'undefined' ? localStorage.getItem(SAVE_STORAGE_KEY) : null;
+    } catch {
+      rawSave = null;
+    }
+    const saved = parseSave(rawSave);
     if (saved) {
       if (saved.questsProgress) {
         this.progress.questsProgress = { ...this.progress.questsProgress, ...saved.questsProgress };
